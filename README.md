@@ -1,8 +1,12 @@
 # dsh-data-analysis-workbench
 
-DeepSeek Harness（DSH）的**数据分析接单工作台** Skill：把"原始需求 → 工具配置 → 标准交付"沉淀成一条可复用流水线。
+**数据分析接单工作台**：把"原始需求 → 工具配置 → 标准交付"沉淀成一套可复用的工作流知识库。
 
 接单场景下，你丢一份数据 + 一句话要求，它自动识别分析类型、检索并配置 Python 工具链、产出**三线表 Word + Excel 数据表 + 说明复核报告**并打包 zip 交付。
+
+> **平台无关**：这是一套通用知识库 + 工作流规范，核心内容对任何 AI 编程助手 / agent 都适用。
+> [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）是首选宿主（原生支持 skill 自动加载），
+> 但你同样可以在 Claude Code、Codex、Cursor、Windsurf 等环境里直接使用（见下文「非 DSH 平台使用」）。
 
 ## 能做什么（7 类分析）
 
@@ -24,11 +28,16 @@ DeepSeek Harness（DSH）的**数据分析接单工作台** Skill：把"原始�
 - **可复核**：所有统计量落地 `results.json`，Word = Excel = JSON 三处一致，不编造。
 - **接单话术**：内置"开工前必问"清单（数据口径、纳入规则等），避免白干。
 
+## 前置条件
+
+- 任意 AI 编程助手 / agent 环境（DSH、Claude Code、Codex、Cursor、Windsurf 等）
+- Python 3.10+ 环境
+
 ## 安装
 
-前置：已安装 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)。
+### 在 DeepSeek Harness 中安装
 
-### 方式一：一键脚本
+#### 方式一：一键脚本
 
 ```bash
 git clone https://github.com/uigiuf/dsh-data-analysis-workbench.git
@@ -36,7 +45,7 @@ cd dsh-data-analysis-workbench
 ./install.sh
 ```
 
-### 方式二：手动复制
+#### 方式二：手动复制
 
 ```bash
 git clone https://github.com/uigiuf/dsh-data-analysis-workbench.git
@@ -45,9 +54,21 @@ cp -R dsh-data-analysis-workbench/data-analysis-workbench ~/.dsh/skills/
 
 安装后**重启 DSH**（或刷新会话），在可用 skill 里看到 `data-analysis-workbench` 即成功。
 
-## 前置环境（必读）
+### 非 DSH 平台使用
 
-Skill 依赖 Python 统计工具链。安装前确认你有一套可用的 Python 环境，并装齐以下库：
+核心内容都在 `data-analysis-workbench/` 目录的 markdown 文件里，平台无关。不同环境接入方式：
+
+| 环境 | 接入方式 |
+| --- | --- |
+| **Claude Code** | 把仓库 clone 到项目里，在 `CLAUDE.md` 里 `@import` 引用 `SKILL.md` 及 `references/*.md`；或直接把关键章节贴进项目说明 |
+| **Codex / Cursor** | 作为项目 rules / 文档：把 `references/` 下的规范加到 `.cursor/rules/` 或项目根文档，让 agent 自动遵循 |
+| **通用 agent** | 直接把 `SKILL.md` + `references/*.md` + `templates/*.md` 当"知识库/提示词"喂给任意 agent，它就能按这套流程执行 |
+
+这些平台下，把 SKILL.md 里 DSH 特有的 `~/.dsh/skills/`、`present` 等动作，对应替换为你所用 agent 的文件输出 / 展示机制即可，七步流程与规范完全通用。
+
+## Python 工具链
+
+安装前确认你有一套可用的 Python 环境，并装齐以下库：
 
 ```bash
 pip install numpy pandas scipy statsmodels linearmodels pingouin \
@@ -68,20 +89,20 @@ pip install numpy pandas scipy statsmodels linearmodels pingouin \
 
 ## 使用方法
 
-在 DSH 里直接说需求即可，例如：
+对 agent 直接说需求即可，例如：
 
 - "以肝损状态为因变量做单因素+多因素 Logistic，出三线表和 ROC"
 - "这个面板数据做固定效应 + 工具变量"
 - "帮我算这套指标的 AHP 权重和一致性检验"
 - "做结构方程模型，出拟合指标和路径图"
 
-Skill 会自动走完流程并产出打包交付物。
+它会自动走完流程并产出打包交付物。
 
 ## 目录结构
 
 ```
 dsh-data-analysis-workbench/
-├── data-analysis-workbench/          # Skill 本体（复制到 ~/.dsh/skills/）
+├── data-analysis-workbench/          # 工作流知识库本体
 │   ├── SKILL.md                      # 主工作流
 │   ├── references/
 │   │   ├── env-and-libs.md           # 环境路径 + 库清单 + 读文件对照表
@@ -91,7 +112,7 @@ dsh-data-analysis-workbench/
 │       ├── delivery-checklist.md     # 交付检查 + 接单话术
 │       ├── result-report-template.md # 结果文档骨架
 │       └── explanation-report-template.md # 说明报告骨架
-├── install.sh
+├── install.sh                        # DSH 一键安装脚本
 └── README.md
 ```
 
