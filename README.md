@@ -66,26 +66,17 @@ cp -R dsh-data-analysis-workbench/data-analysis-workbench ~/.dsh/skills/
 
 这些平台下，把 SKILL.md 里 DSH 特有的 `~/.dsh/skills/`、`present` 等动作，对应替换为你所用 agent 的文件输出 / 展示机制即可，七步流程与规范完全通用。
 
-## Python 工具链
+## Python 工具链（Agent 自动配置，用户零操作）
 
-安装前确认你有一套可用的 Python 环境，并装齐以下库：
+**你无需手动装任何库、改任何路径。** Agent 会自动完成：
 
-```bash
-pip install numpy pandas scipy statsmodels linearmodels pingouin \
-    pyreadstat factor_analyzer semopy graphviz xlrd openpyxl \
-    python-docx matplotlib scikit-learn
-```
+1. 探测你机器上可用的 Python 解释器（conda / Homebrew / uv / 系统 Python 等），取一个能正常加载 scipy 的；
+2. 按你的任务类型确定所需库，检测缺失项并自动 `pip install`（国内网络自动切清华镜像）；
+3. 没有任何可用环境时，自动创建（conda env 或 venv）。
 
-> ⚠️ **路径调整**：`data-analysis-workbench/references/env-and-libs.md` 里写死了作者机器的 conda 环境路径
-> `/Users/zhengdashi/miniconda3/envs/survey-factory/bin/python`。
-> 拉下来后请改成你自己的解释器路径（或统一用 `python` 命令）。一键替换：
->
-> ```bash
-> cd data-analysis-workbench
-> sed -i '' 's#/Users/zhengdashi/miniconda3/envs/survey-factory/bin/python#python#g' references/env-and-libs.md
-> ```
+涉及到的库（Agent 按需装，非全装）：numpy、pandas、scipy、statsmodels、linearmodels、pingouin、pyreadstat、factor_analyzer、semopy、graphviz、xlrd、openpyxl、python-docx、matplotlib、scikit-learn。
 
-> 另：DSH 内置的 bundled Python 因 macOS 代码签名问题无法加载 scipy 扩展，**不要用它装统计库**，用你自己独立的 Python 环境。
+> 附注：DSH 内置的 bundled Python 因 macOS 代码签名问题无法加载 scipy 扩展，Agent 探测时会自动排除、改用其他解释器。
 
 ## 使用方法
 

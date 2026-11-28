@@ -17,7 +17,5 @@ cp -R "$SRC_DIR" "$SKILLS_DIR/"
 
 echo "✅ 已安装到 $SKILLS_DIR/$SKILL_NAME"
 echo ""
-echo "⚠️  请确认 references/env-and-libs.md 里的 Python 路径已改成你自己的环境："
-echo "    sed -i '' 's#/Users/zhengdashi/miniconda3/envs/survey-factory/bin/python#python#g' '$SKILLS_DIR/$SKILL_NAME/references/env-and-libs.md'"
-echo ""
 echo "重启 DeepSeek Harness（或刷新会话）后即可在可用 skill 里看到「data-analysis-workbench」。"
+echo "Python 环境与依赖由 Agent 在分析时自动探测并安装，无需手动配置。"

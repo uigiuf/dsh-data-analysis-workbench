@@ -10,7 +10,7 @@ whenToUse: 用户要接单或完成一份数据分析、实证研究、计量分
 
 | 需要什么 | 文件 |
 | --- | --- |
-| 固定 Python 环境路径 + 完整库清单 + 安装命令 | `references/env-and-libs.md` |
+| Python 环境自动探测 + 按需装库 + 读文件对照（Agent 执行，用户零操作） | `references/env-and-libs.md` |
 | 各分析类型（问卷/计量/SEM/AHP/德尔菲/模糊/医学）的标准做法与参数 | `references/analysis-battery.md` |
 | 三线表、APA 表述、结果章节组织的输出规范 | `references/output-standard.md` |
 | 交付前检查清单 | `templates/delivery-checklist.md` |
@@ -61,13 +61,15 @@ whenToUse: 用户要接单或完成一份数据分析、实证研究、计量分
 
 一个单子可能同时含多类（如"德尔菲 + AHP + 模糊评价"），逐类拆解、分别走流程、最后合并交付。
 
-### Step 1 — 环境与库自检
+### Step 1 — 环境与库自动配置（用户零操作）
 
-1. 确认固定环境存在：`/Users/zhengdashi/miniconda3/envs/survey-factory/bin/python`。
-2. 按 `references/env-and-libs.md` 的清单检查本次任务所需库是否已装（`importlib.import_module` 逐个探测）。
-3. 缺失的库用清华镜像装：`$P -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple <包名>`。
-4. **禁止用 DSH 内置 bundled Python 装统计库**（其 scipy 因签名问题加载失败）；只用 survey-factory 环境。
-5. 画 SEM 路径图前，把 conda bin 加入 PATH：`export PATH=/Users/zhengdashi/miniconda3/envs/survey-factory/bin:$PATH`（否则 graphviz 找不到 dot）。
+Agent 自动完成，**绝不要求用户装库、改路径、跑命令**：
+
+1. 按 `references/env-and-libs.md` 现场探测可用 Python 解释器（多候选，逐个验证 scipy 能加载，自动排除 DSH bundled Python 等加载失败的解释器）。
+2. 按任务类型确定所需库 → 探测缺失项 → 自动 `pip install`（默认源超时自动切清华镜像）→ `import` 验证。
+3. 无可用解释器时自动创建环境（conda env 或 venv），再装库。
+4. 选定解释器路径 + 已装库固化到 `results.json` 的 `_env` 字段，本单后续步骤复用，不重复探测。
+5. 画 SEM 路径图前把 graphviz 的 `dot` 加进 PATH。
 
 ### Step 2 — 数据读取与格式转换
 
